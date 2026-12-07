@@ -1,0 +1,11 @@
+# Personal KABADDI QUEST backup exports
+kabaddi-quest-*.json
+backups/
+
+# Local editor and temporary files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.swp
+*~

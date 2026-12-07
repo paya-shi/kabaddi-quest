@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111314">
+  <meta name="description" content="自分専用のカバディ競技力向上ログ">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="KABADDI QUEST">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>KABADDI QUEST</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" id="brand-home" href="#view-home" aria-label="KABADDI QUEST ホーム">
+        <span class="brand-mark" aria-hidden="true">KQ</span>
+        <span class="brand-name">KABADDI <b>QUEST</b></span>
+      </a>
+      <button class="icon-button" id="backup-shortcut" type="button" aria-label="データ管理へ" title="データ管理">⇧</button>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="view active" id="view-home" aria-labelledby="home-title">
+        <div class="page-heading">
+          <div><p class="eyebrow" id="today-label">TODAY</p><h1 id="home-title">今日のコンディション</h1></div>
+          <span class="date-chip" id="today-date"></span>
+        </div>
+        <div id="home-content"></div>
+      </section>
+
+      <section class="view" id="view-calendar" aria-labelledby="calendar-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">SCHEDULE</p><h1 id="calendar-title">カレンダー</h1></div></div>
+        <div class="calendar-toolbar">
+          <button class="icon-button" id="month-prev" type="button" aria-label="前の月">‹</button>
+          <h2 id="month-label"></h2>
+          <button class="icon-button" id="month-next" type="button" aria-label="次の月">›</button>
+          <button class="text-button" id="month-today" type="button">今日</button>
+        </div>
+        <div class="calendar-grid" id="calendar-grid" aria-label="月間カレンダー"></div>
+        <div class="section-heading"><h2 id="selected-date-heading"></h2><div class="calendar-actions"><button class="secondary-button compact" id="bulk-mode" type="button" aria-pressed="false">まとめて登録</button><button class="primary-button compact" id="add-event" type="button">＋ 予定</button></div></div>
+        <div class="bulk-selection" id="bulk-selection" hidden><span id="bulk-selection-label">日付を選択してください</span><div class="bulk-selection-actions"><button class="text-button" id="bulk-clear" type="button">選択解除</button><button class="primary-button compact" id="bulk-confirm" type="button" disabled>日付を確認</button></div></div>
+        <div id="day-events" class="event-list"></div>
+      </section>
+
+      <section class="view" id="view-planner" aria-labelledby="planner-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">PLAN YOUR WEEK</p><h1 id="planner-title">週間プランニング</h1></div></div>
+        <div id="planner-content"></div>
+      </section>
+
+      <section class="view" id="view-training" aria-labelledby="training-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">TRAINING</p><h1 id="training-title">トレーニング</h1></div></div>
+        <div id="training-content"></div>
+      </section>
+
+      <section class="view" id="view-records" aria-labelledby="records-title" hidden>
+        <div class="page-heading"><div><p class="eyebrow">YOUR LOG</p><h1 id="records-title">記録とデータ</h1></div></div>
+        <div id="records-content"></div>
+        <aside class="data-protection-note" aria-label="データの保存について">
+          <strong>保存先はこのブラウザーです</strong>
+          <p>予定や記録は端末内に保存され、サーバーへ送信されません。localhost、別の端末、公開URLはそれぞれ保存領域が異なります。</p>
+          <p>公開先へ移る前に、この画面でJSONを書き出し、公開URLを開いてから読み込んでください。iPhoneではファイルアプリに保存しておくと移行できます。</p>
+        </aside>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="メインナビゲーション">
+      <button class="nav-item active" data-view="home" type="button"><span aria-hidden="true">⌂</span><small>ホーム</small></button>
+      <button class="nav-item" data-view="calendar" type="button"><span aria-hidden="true">▦</span><small>カレンダー</small></button>
+      <button class="nav-item" data-view="planner" type="button"><span aria-hidden="true">▤</span><small>週間計画</small></button>
+      <button class="nav-item" data-view="training" type="button"><span aria-hidden="true">◉</span><small>トレーニング</small></button>
+      <button class="nav-item" data-view="records" type="button"><span aria-hidden="true">⋯</span><small>記録・設定</small></button>
+    </nav>
+  </div>
+
+  <dialog id="event-dialog" class="app-dialog">
+    <form id="event-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">SCHEDULE</p><h2 id="event-dialog-title">予定を追加</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="閉じる">×</button></div>
+      <input type="hidden" name="id">
+      <label>内容<select name="type" required>
+        <option>代表練習</option><option>有志練</option><option>大会</option><option>筋トレ</option><option>技術練習</option><option>戦術分析</option><option>休養</option>
+      </select></label>
+      <label>予定名<input name="title" maxlength="60" required placeholder="例：チーム練習"></label>
+      <label>日付<input name="date" type="date" required></label>
+      <div class="form-row"><label>開始時刻<input name="time" type="time"></label><label>終了時刻<input name="endTime" type="time"></label></div>
+      <p class="field-hint">時刻なしの終日予定も登録できます。終了は開始以降の時刻を指定してください。</p>
+      <label>状態<select name="status"><option value="planned">予定</option><option value="completed">実施済み</option></select></label>
+      <label>コンディション<select name="condition"><option value="">未記録</option><option>元気</option><option>普通</option><option>疲れている</option><option>痛みあり</option></select></label>
+      <label class="check-label"><input name="pain" type="checkbox"> 痛みがある</label>
+      <label>メモ<textarea name="note" rows="3" maxlength="500" placeholder="任意"></textarea></label>
+      <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog>キャンセル</button><button class="primary-button" type="submit">保存</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="bulk-dialog" class="app-dialog">
+    <form id="bulk-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">BULK SCHEDULE</p><h2>まとめて予定を登録</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="閉じる">×</button></div>
+      <label>内容<select name="type" required><option>代表練習</option><option>有志練</option><option>大会</option><option>筋トレ</option><option>技術練習</option><option>戦術分析</option><option>休養</option></select></label>
+      <label>予定名<input name="title" maxlength="60" required value="代表練習"></label>
+      <div class="form-row"><label>開始時刻<input name="time" type="time"></label><label>終了時刻<input name="endTime" type="time"></label></div>
+      <p class="field-hint">時刻なしの予定も登録できます。終了は開始以降にしてください。</p>
+      <label>メモ<textarea name="note" rows="2" maxlength="500" placeholder="任意"></textarea></label>
+      <div class="bulk-review"><p class="bulk-review-summary" id="bulk-review-summary"></p><div class="bulk-review-list" id="bulk-review-list"></div></div>
+      <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog>戻る</button><button class="primary-button" id="bulk-submit" type="submit">予定を登録</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="completion-dialog" class="app-dialog">
+    <form id="completion-form" method="dialog">
+      <div class="dialog-heading"><div><p class="eyebrow">SESSION LOG</p><h2>練習を記録</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="閉じる">×</button></div>
+      <input type="hidden" name="eventId">
+      <p class="dialog-session-title" id="completion-title"></p>
+      <label>今日のコンディション<select name="condition"><option>元気</option><option selected>普通</option><option>疲れている</option><option>痛みあり</option></select></label>
+      <label class="check-label"><input name="pain" type="checkbox"> 痛みがある</label>
+      <label>メモ<textarea name="note" rows="3" maxlength="500" placeholder="気づいたこと（任意）"></textarea></label>
+      <div class="dialog-actions"><button class="secondary-button" type="button" data-close-dialog>キャンセル</button><button class="primary-button" type="submit">完了を記録</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
